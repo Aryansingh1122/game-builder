@@ -47,7 +47,7 @@ const pkg = { name: 'game-app', private: true, version: '1.0.0', dependencies: {
   '@capacitor/core': '^9.1.0', '@capacitor/android': '^9.1.0', '@capacitor/app': '^9.0.2', '@capacitor-community/admob': '^9.0.0' },
   devDependencies: { '@capacitor/cli': '^9.1.0', '@capacitor/assets': '^4.0.0' } };
 fs.writeFileSync('app/package.json', JSON.stringify(pkg, null, 2));
-fs.writeFileSync('app/capacitor.config.json', JSON.stringify({ appId: app.packageId, appName: app.appName, webDir: 'www',
+fs.writeFileSync('app/capacitor.config.json', JSON.stringify({ appId: app.packageId, appName: app.appName, webDir: 'www', loggingBehavior: 'production',
   android: { backgroundColor: app.backgroundColor || '#0E1330' } }, null, 2));
 sh('npm install', 'app');
 sh('npx cap add android', 'app');
