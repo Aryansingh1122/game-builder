@@ -10,7 +10,7 @@ Turn a game made in Google AI Studio into an Android app with AdMob ads. No Andr
 1. **Use this template** > Create a new repository (Private).
 2. Upload the ZIP from AI Studio (Code > Export > Download as .zip) into the `game` folder. No need to extract it.
 3. Edit `app.json`: app name, package id (`com.yourname.gamename`, never change it later), version.
-4. Edit `admob.json`: your AdMob **App ID**, **Banner ID**, **Rewarded ID** (Interstitial optional). Keep `"testAds": true` while testing.
+4. Edit `admob.json`: your AdMob **App ID**, **Banner ID**, **Rewarded ID** (Interstitial optional). `"testAds": true` shows only test ads (emulator testing); set it to `false` for real ads.
 5. Optional: upload your own `icon.png` (1024x1024).
 6. Actions > **Build App** > Run workflow. After about 10 minutes download:
    - `app-release-apk` for your phone
@@ -21,5 +21,5 @@ Turn a game made in Google AI Studio into an Android app with AdMob ads. No Andr
 Change the game files, increase `versionCode` in `app.json` (1 > 2 > 3...), run **Build App** again.
 
 ## Ads go live
-When the app is on Google Play and linked in AdMob, set `"testAds": false` and build a new version.
+For real players set `"testAds": false` and build a new version. Real ads show even without Google Play; after the app is on Google Play and linked in AdMob, the fill rate is much higher.
 Never click your own real ads.
