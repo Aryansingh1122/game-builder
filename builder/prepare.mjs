@@ -4,8 +4,13 @@ const sh = (c, cwd = '.') => { console.log('$ ' + c); execSync(c, { stdio: 'inhe
 const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, ''));
 const app = readJson('app.json'), ad = readJson('admob.json');
 
-// 1. find the game folder (AI Studio ZIP may be extracted with one extra folder inside)
-let g = 'game';
+// 1. find the game folder. The AI Studio ZIP can be uploaded as it is: it is extracted here.
+const zips = fs.readdirSync('game').filter((x) => x.toLowerCase().endsWith('.zip'));
+if (zips.length) {
+  fs.rmSync('game_unzipped', { recursive: true, force: true });
+  sh(`unzip -q -o "game/${zips[0]}" -d game_unzipped`);
+}
+let g = zips.length ? 'game_unzipped' : 'game';
 for (let i = 0; i < 3; i++) {
   const items = fs.readdirSync(g).filter((x) => !x.startsWith('.') && x !== 'PUT_GAME_FILES_HERE.md' && x !== '__MACOSX');
   if (items.includes('package.json') || items.includes('index.html')) break;
