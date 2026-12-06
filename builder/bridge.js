@@ -9,6 +9,7 @@
   var config = { adsEnabled: true, interstitialEvery: 3, interstitialMinGapSec: 90, firstInterstitialLevel: 3 };
   var ready = false, bannerOn = false, interReady = false, rewardReady = false;
 
+  function log(m) { try { console.log('[GameBridge] ' + m); } catch (e) {} }
   function fire(name, detail) { window.dispatchEvent(new CustomEvent(name, { detail: detail || {} })); }
   function setAdH(h) { document.documentElement.style.setProperty('--ad-h', (h || 0) + 'px'); fire('gamebridge:banner', { height: h || 0 }); }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -38,7 +39,7 @@
         if (info.isConsentFormAvailable && info.status === 'REQUIRED') await AdMob.showConsentForm();
       } catch (e) {}
       AdMob.addListener('bannerAdSizeChanged', function (s) { if (bannerOn) setAdH(s && s.height ? s.height : 0); });
-      ready = true; prepInter(); prepReward();
+      ready = true; log('ads ready test=' + TEST); prepInter(); prepReward();
     } catch (e) { ready = false; }
   })();
 
@@ -58,10 +59,15 @@
         if (!ready || !config.adsEnabled || !interReady) return;
         interReady = false;
         return new Promise(function (resolve) {
-          var subs = [], done = function () { subs.forEach(function (p) { p.then(function (h) { h.remove(); }); }); resolve(); prepInter(); };
-          subs.push(AdMob.addListener('interstitialAdDismissed', done));
-          subs.push(AdMob.addListener('interstitialAdFailedToShow', done));
-          AdMob.showInterstitial().catch(done);
+          var subs = [], fin = false, done = function (why) {
+            if (fin) return; fin = true; log('interstitial finish ' + why);
+            subs.forEach(function (p) { Promise.resolve(p).then(function (h) { try { h.remove(); } catch (e) {} }); });
+            setTimeout(function () { resolve(); prepInter(); }, 50);
+          };
+          subs.push(AdMob.addListener('interstitialAdDismissed', function () { done('dismissed'); }));
+          subs.push(AdMob.addListener('interstitialAdFailedToShow', function () { done('failed'); }));
+          if (App) subs.push(App.addListener('resume', function () { setTimeout(function () { done('resume'); }, 700); }));
+          AdMob.showInterstitial().catch(function () { done('reject'); });
         });
       }).catch(function () {});
     },
@@ -71,11 +77,18 @@
         if (!rewardReady) { prepReward(); for (var i = 0; i < 10 && !rewardReady; i++) await wait(500); if (!rewardReady) return false; }
         rewardReady = false;
         return new Promise(function (resolve) {
-          var earned = false, subs = [], finish = function () { subs.forEach(function (p) { p.then(function (h) { h.remove(); }); }); resolve(earned); prepReward(); };
-          subs.push(AdMob.addListener('onRewardedVideoAdReward', function () { earned = true; }));
-          subs.push(AdMob.addListener('onRewardedVideoAdDismissed', finish));
-          subs.push(AdMob.addListener('onRewardedVideoAdFailedToShow', finish));
-          AdMob.showRewardVideoAd().then(function () { earned = true; }).catch(finish);
+          var earned = false, done = false, subs = [];
+          var finish = function (why) {
+            if (done) return; done = true; log('rewarded finish ' + why + ' earned=' + earned);
+            subs.forEach(function (p) { Promise.resolve(p).then(function (h) { try { h.remove(); } catch (e) {} }); });
+            setTimeout(function () { resolve(earned); prepReward(); }, 50);
+          };
+          subs.push(AdMob.addListener('onRewardedVideoAdReward', function () { earned = true; log('reward event'); }));
+          subs.push(AdMob.addListener('onRewardedVideoAdDismissed', function () { finish('dismissed'); }));
+          subs.push(AdMob.addListener('onRewardedVideoAdFailedToShow', function () { finish('failed'); }));
+          // backup: when the app comes back to the front, the ad is closed
+          if (App) subs.push(App.addListener('resume', function () { setTimeout(function () { finish('resume'); }, 700); }));
+          AdMob.showRewardVideoAd().then(function () { earned = true; log('reward resolved'); }).catch(function (e) { log('reward reject ' + (e && e.message)); finish('reject'); });
         });
       }).catch(function () { return false; });
     },
