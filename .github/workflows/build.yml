@@ -13,15 +13,6 @@ jobs:
       - name: Get the files
         uses: actions/checkout@v4
 
-      - name: Check password secret
-        env:
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          if [ -z "$KEY_PASSWORD" ]; then
-            echo "::error::Add the KEY_PASSWORD secret first: Settings > Secrets and variables > Actions > New repository secret"
-            exit 1
-          fi
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -34,27 +25,26 @@ jobs:
       - name: Build game and Android project
         run: node builder/prepare.mjs
 
-      - name: Make keystore (first build only)
-        env:
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      - name: Make signing key (first build only)
         run: |
           if [ ! -f keystore/release.jks ]; then
             mkdir -p keystore
+            openssl rand -hex 16 > keystore/password.txt
+            PASS=$(cat keystore/password.txt)
             keytool -genkeypair -v -keystore keystore/release.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "$KEY_PASSWORD" -keypass "$KEY_PASSWORD" -dname "CN=Game Developer, O=Games, C=US"
+              -storepass "$PASS" -keypass "$PASS" -dname "CN=Game Developer, O=Games, C=US"
             git config user.name "game-builder"
             git config user.email "game-builder@users.noreply.github.com"
-            git add keystore/release.jks
-            git commit -m "Add app signing keystore"
+            git add keystore/release.jks keystore/password.txt
+            git commit -m "Add app signing key (keep this repository private)"
             git push
             echo "NEW_KEYSTORE=1" >> $GITHUB_ENV
           fi
 
       - name: Build AAB and APK
-        env:
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           export KEYSTORE_FILE="$GITHUB_WORKSPACE/keystore/release.jks"
+          export KEY_PASSWORD=$(cat "$GITHUB_WORKSPACE/keystore/password.txt")
           cd app/android
           chmod +x gradlew
           ./gradlew bundleRelease assembleRelease --no-daemon
@@ -74,9 +64,9 @@ jobs:
           name: app-release-aab
           path: out/app-release.aab
 
-      - name: Download - keystore backup (save it in Google Drive)
+      - name: Download - signing key backup (save it in Google Drive)
         if: env.NEW_KEYSTORE == '1'
         uses: actions/upload-artifact@v4
         with:
-          name: keystore-backup
-          path: keystore/release.jks
+          name: signing-key-backup
+          path: keystore/
