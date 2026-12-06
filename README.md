@@ -4,7 +4,7 @@ Turn a game made in Google AI Studio into an Android app with AdMob ads. No Andr
 
 ## Steps
 1. **Use this template** > Create a new repository (Private).
-2. Upload your AI Studio game files into the `game` folder.
+2. Upload the ZIP from AI Studio (Code > Export > Download as .zip) into the `game` folder. No need to extract it.
 3. Edit `app.json`: app name, package id (`com.yourname.gamename`, never change it later), version.
 4. Edit `admob.json`: your AdMob **App ID**, **Banner ID**, **Rewarded ID** (Interstitial optional). Keep `"testAds": true` while testing.
 5. Optional: upload your own `icon.png` (1024x1024).
