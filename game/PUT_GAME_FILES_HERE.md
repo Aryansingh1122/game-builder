@@ -1,5 +1,4 @@
 # Put your game here
 
-1. Download your app from Google AI Studio (Download ZIP).
-2. Extract the ZIP on your computer.
-3. Upload ALL the files from inside it into this `game` folder (Add file > Upload files).
+1. In Google AI Studio: Code > Export > Download as .zip file.
+2. Upload that ZIP file into this `game` folder (Add file > Upload files). No need to extract it.
