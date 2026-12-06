@@ -127,7 +127,7 @@ Rules:
 5. Edit **admob.json**:
    - `appId`: AdMob App ID, has a **~** (ca-app-pub-XXXXXXXX~YYYYYYYY).
    - `bannerId`, `rewardedId`, `interstitialId`: ad unit IDs, have a **/** (ca-app-pub-XXXXXXXX/YYYYYYYY).
-   - `testAds`: `true` while testing (shows "Test Ad", safe). `false` only after the app is live on Play Store and linked in AdMob, then build a new version.
+   - `testAds`: `true` shows ONLY test ads ("Test Ad"), use it only to test on an emulator. Set `false` + build a new version for real ads: real ads show even if the app is NOT on Play Store. After the app is on Play Store and linked in AdMob, the fill rate (how many ads come) is much higher. Never click your own ads.
 6. Optional: upload your own **icon.png** (1024x1024, square) to replace the default icon.
 7. **Actions** tab > **Build App** > **Run workflow** > green **Run workflow**. About 5 to 10 minutes. Green tick = success.
 8. Open the run > **Summary** > **Artifacts**: `app-release-apk` (phone test), `app-release-aab` (Play Store), `signing-key-backup` (first build only: **save it in Google Drive**; it signs all future updates). Keep the repository **Private** because it holds the signing key.
@@ -141,7 +141,7 @@ Download `app-release-apk` (it is a ZIP) > open it > `app-release.apk` > tap it 
 - **Apps > Add app > Android** > "Is the app listed on a supported app store?" **No** (first time) > app name > Add app > copy the **App ID**.
 - **Add ad unit** > **Banner** (name: banner) > copy ID; then **Rewarded** (name: reward); then **Interstitial** (name: inter).
 - Publisher ID: **Settings > Account > Publisher ID** (pub-XXXXXXXXXXXXXXXX).
-- After Play Store: AdMob > App settings > **Add app store details** (link the app), app-ads.txt verifies (can take 1 day or more), then `testAds: false` + new build.
+- After Play Store: AdMob > App settings > **Add app store details** (link the app), app-ads.txt verifies (can take 1 day or more). Linking gives a much higher fill rate.
 - Payments: AdMob > Payments (address, then bank). Never click your own real ads.
 
 ### Step E: Free website (privacy policy, app-ads.txt, admin panel)
@@ -170,8 +170,8 @@ $25 one time. Create app > store listing (icon 512x512, feature graphic 1024x500
 | Run workflow button missing | Actions not enabled | Actions tab > enable workflows |
 | App shows a white/blank screen | Game loads something from the internet (CDN) or crashed | Fix prompt: "Make it 100% offline, remove every CDN, import-map and Google Fonts link" |
 | Banner covers buttons | Game ignores --ad-h | Fix prompt: "Add padding-bottom: calc(var(--ad-h) + env(safe-area-inset-bottom)) to every screen" |
-| Ads never show in the app | Emulator = only Test Ads (normal). Real phone: app not linked in AdMob yet, limited ad serving, new ad units need up to 1 hour | Check IDs (~ in App ID, / in units), wait, link the app after Play Store, app-ads.txt verified |
-| "Test Ad" label | testAds is true (correct while testing) | Set false only after Play Store + AdMob link, then new build |
+| Ads never show in the app | Emulator = only Test Ads (normal). Real phone: testAds still true, new ad units need up to 1 hour, low fill rate before the Play Store link | Check IDs (~ in App ID, / in units), testAds false + new build, wait, link the app after Play Store, app-ads.txt verified |
+| "Test Ad" label | testAds is true or it is an emulator | Set testAds false + new build; real ads work without Play Store, fill rate rises after the Play Store + AdMob link. Never click your own real ads |
 | Rewarded button gives no reward | Game does not wait for showRewarded() | Fix prompt: "Give the reward only when await window.GameBridge.showRewarded() returns true" |
 | Back button closes the app at once | Game ignores gamebridge:back | Fix prompt with the back-button rule from the ADS BRIDGE CONTRACT |
 | Website 404 | Repo name is not exactly USERNAME.github.io, or repo is private | Rename to USERNAME.github.io, make it Public, wait 2 minutes |
