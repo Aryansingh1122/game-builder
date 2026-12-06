@@ -32,6 +32,15 @@ if (fs.existsSync(path.join(g, 'package.json'))) {
 fs.rmSync('app', { recursive: true, force: true }); fs.mkdirSync('app/www', { recursive: true });
 fs.cpSync(www, 'app/www', { recursive: true });
 
+// 2b. put your privacy policy link into the game (replaces the placeholder link)
+if (app.privacyUrl) {
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+  for (const f of walk('app/www').filter((f) => /\.(js|html)$/.test(f))) {
+    const s = fs.readFileSync(f, 'utf8');
+    if (s.includes('https://example.github.io/privacy.html')) fs.writeFileSync(f, s.split('https://example.github.io/privacy.html').join(app.privacyUrl));
+  }
+}
+
 // 3. inject the ads bridge at the very start of <head>
 const cfg = { testAds: ad.testAds !== false, bannerId: ad.bannerId || '', interstitialId: ad.interstitialId || '', rewardedId: ad.rewardedId || '', configUrl: app.configUrl || '' };
 fs.writeFileSync('app/www/gamebridge.js', 'window.__GB_CFG=' + JSON.stringify(cfg) + ';\n' + fs.readFileSync('builder/bridge.js', 'utf8'));
