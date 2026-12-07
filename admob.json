@@ -1,7 +1,8 @@
 {
-  "appId": "ca-app-pub-3940256099942544~3347511713",
-  "bannerId": "ca-app-pub-3940256099942544/9214589741",
-  "rewardedId": "ca-app-pub-3940256099942544/5224354917",
-  "interstitialId": "ca-app-pub-3940256099942544/1033173712",
-  "testAds": true
+  "appId": "ca-app-pub-1344062824580871~5275144760",
+  "bannerId": "ca-app-pub-1344062824580871/7581743902",
+  "rewardedId": "ca-app-pub-1344062824580871/2360819772",
+  "interstitialId": "ca-app-pub-1344062824580871/3404814840",
+  "testAds": false
 }
+
